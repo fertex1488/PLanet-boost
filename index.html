@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>planetDLC — Fabric 1.21.4 Client</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #050811;
+            --bg-card: rgba(13, 21, 40, 0.78);
+            --accent: #3b82f6;
+            --cyan: #38bdf8;
+            --purple: #818cf8;
+            --tg-blue: #24A1DE;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            background-image: 
+                linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+                radial-gradient(circle at 20% 10%, rgba(59, 130, 246, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 80% 70%, rgba(129, 140, 248, 0.16) 0%, transparent 50%);
+            background-size: 40px 40px, 40px 40px, 100% 100%, 100% 100%;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Шапка */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            margin-top: 20px;
+            background: rgba(13, 21, 40, 0.72);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 22px;
+            font-weight: 900;
+        }
+
+        .logo span {
+            background: linear-gradient(90deg, #fff, var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .version-pill {
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            color: var(--cyan);
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Кнопки Telegram */
+        .btn-tg {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(36, 161, 222, 0.14);
+            border: 1px solid rgba(36, 161, 222, 0.45);
+            color: #fff;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            transition: 0.25s;
+        }
+
+        .btn-tg svg {
+            width: 18px;
+            height: 18px;
+            fill: #24A1DE;
+            flex-shrink: 0;
+            transition: 0.25s;
+        }
+
+        .btn-tg:hover {
+            background: #24A1DE;
+            border-color: #24A1DE;
+            box-shadow: 0 0 22px rgba(36, 161, 222, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .btn-tg:hover svg {
+            fill: #ffffff;
+        }
+
+        /* Главный экран */
+        .hero {
+            text-align: center;
+            padding: 75px 0 50px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--cyan);
+            padding: 6px 16px;
+            border-radius: 99px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 {
+            font-size: 52px;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 18px;
+            letter-spacing: -1px;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(90deg, var(--cyan), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 18px;
+            max-width: 600px;
+            margin: 0 auto 34px;
+            line-height: 1.6;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #2563eb);
+            color: #fff;
+            text-decoration: none;
+            padding: 16px 34px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 16px;
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.55);
+            transition: 0.25s;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 42px rgba(56, 189, 248, 0.8);
+        }
+
+        /* Блок Био / О клиенте */
+        .bio-section {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            border-radius: 22px;
+            padding: 38px;
+            margin-bottom: 35px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+
+        .bio-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 22px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .bio-header h2 {
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .bio-tag {
+            color: var(--cyan);
+            font-size: 13px;
+            font-weight: 700;
+            background: rgba(56, 189, 248, 0.1);
+            padding: 5px 12px;
+            border-radius: 8px;
+        }
+
+        .bio-text p {
+            color: #cbd5e1;
+            font-size: 16px;
+            line-height: 1.75;
+            margin-bottom: 18px;
+        }
+
+        .bio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-top: 26px;
+        }
+
+        .bio-item {
+            background: rgba(8, 13, 26, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 18px;
+            border-radius: 14px;
+        }
+
+        .bio-item h4 {
+            color: var(--cyan);
+            font-size: 15px;
+            margin-bottom: 6px;
+        }
+
+        .bio-item span {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.5;
+            display: block;
+        }
+
+        /* Галерея скриншотов */
+        .screenshots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .shot-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 20px;
+            padding: 14px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+            transition: 0.3s;
+        }
+
+        .shot-card:hover {
+            border-color: var(--cyan);
+            transform: translateY(-3px);
+        }
+
+        .shot-card img {
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            display: block;
+        }
+
+        .shot-caption {
+            margin-top: 12px;
+            padding: 0 6px 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .shot-caption span {
+            color: var(--cyan);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Нижний блок скачивания */
+        .download-box {
+            background: linear-gradient(145deg, rgba(16, 28, 56, 0.9), rgba(10, 16, 34, 0.95));
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            border-radius: 22px;
+            padding: 42px 30px;
+            text-align: center;
+            margin-bottom: 60px;
+            box-shadow: 0 0 45px rgba(37, 99, 235, 0.18);
+        }
+
+        .download-box h2 {
+            font-size: 30px;
+            font-weight: 900;
+            margin-bottom: 12px;
+        }
+
+        .download-box p {
+            color: var(--text-muted);
+            font-size: 15px;
+            max-width: 540px;
+            margin: 0 auto 28px;
+            line-height: 1.6;
+        }
+
+        .install-steps {
+            background: rgba(5, 8, 17, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 18px 24px;
+            max-width: 650px;
+            margin: 28px auto 0;
+            text-align: left;
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        .install-steps strong {
+            color: var(--text-main);
+        }
+
+        footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 28px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        @media (max-width: 650px) {
+            .hero h1 { font-size: 36px; }
+            header { justify-content: center; }
+            .bio-section { padding: 24px; }
+            .screenshots-grid { grid-template-columns: 1fr; }
+            footer { justify-content: center; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="logo">
+            <span>🪐 planetDLC</span>
+            <div class="version-pill">1.21.4 Fabric</div>
+        </div>
+        <div class="header-actions">
+            <a href="https://t.me" target="_blank" class="btn-tg">
+                <svg viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.161c-.18 1.897-.962 6.502-1.359 8.627-.168.9-.5 1.201-.82 1.23-.697.064-1.226-.461-1.901-.903-1.056-.692-1.653-1.123-2.678-1.799-1.185-.781-.417-1.21.258-1.911.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.139-5.062 3.345-.479.329-.913.489-1.302.481-.428-.008-1.252-.241-1.865-.44-.752-.244-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635.099-.002.321.023.465.141.121.099.155.232.171.326.016.094.036.308.02.475z"/></svg>
+                Наш ТГК
+            </a>
+            <a href="https://t.me" target="_blank" class="btn-tg">
+                <svg viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.161c-.18 1.897-.962 6.502-1.359 8.627-.168.9-.5 1.201-.82 1.23-.697.064-1.226-.461-1.901-.903-1.056-.692-1.653-1.123-2.678-1.799-1.185-.781-.417-1.21.258-1.911.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.139-5.062 3.345-.479.329-.913.489-1.302.481-.428-.008-1.252-.241-1.865-.44-.752-.244-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635.099-.002.321.023.465.141.121.099.155.232.171.326.016.094.036.308.02.475z"/></svg>
+                Обратная связь
+            </a>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="badge">● Официальная страница проекта</div>
+        <h1>Лучший клиент для <span>Minecraft 1.21.4</span></h1>
+        <p>Плавные визуалы, кастомный рендер, оптимизация под Fabric и продуманный интерфейс для комфортной игры на любом сервере.</p>
+        
+        <div class="btn-group">
+            <a href="#download" class="btn-primary">⬇ Скачать файл</a>
+            <a href="https://t.me" target="_blank" class="btn-tg" style="padding: 16px 24px; font-size: 16px;">
+                <svg viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.161c-.18 1.897-.962 6.502-1.359 8.627-.168.9-.5 1.201-.82 1.23-.697.064-1.226-.461-1.901-.903-1.056-.692-1.653-1.123-2.678-1.799-1.185-.781-.417-1.21.258-1.911.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.139-5.062 3.345-.479.329-.913.489-1.302.481-.428-.008-1.252-.241-1.865-.44-.752-.244-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635.099-.002.321.023.465.141.121.099.155.232.171.326.016.094.036.308.02.475z"/></svg>
+                Наш ТГК
+            </a>
+        </div>
+    </section>
+
+    <section class="bio-section">
+        <div class="bio-header">
+            <h2>О клиенте planetDLC</h2>
+            <div class="bio-tag">Fabric 1.21.4 • Free Edition</div>
+        </div>
+        <div class="bio-text">
+            <p><strong>planetDLC</strong> — это кастомный клиент для Minecraft 1.21.4 на базе Fabric, созданный для тех, кто ценит красивый визуал, высокий FPS и удобное управление без лишнего мусора.</p>
+            <p>Мы переработали рендер-движок, добавили удобный ClickGUI с поиском по модулям, кастомные визуалы (ChinaHat, KillEffects, подсветки, HUD-панели с координатами и таймерами) и гибкую систему настроек. Клиент отлично дружит с модами на оптимизацию вроде Sodium и не сажает кадры даже в плотных замесах.</p>
+        </div>
+        <div class="bio-grid">
+            <div class="bio-item">
+                <h4>🎨 Кастомные визуалы</h4>
+                <span>Стильный ChinaHat, эффекты при убийстве, чистый верхний HUD и настройка цветов под себя.</span>
+            </div>
+            <div class="bio-item">
+                <h4>⚔ Боевые модули</h4>
+                <span>Aura, AutoTotem, AutoArmor, MaceHelper, AimAssistant и удобный поиск по всем функциям.</span>
+            </div>
+            <div class="bio-item">
+                <h4>⚡ Оптимизация 1.21.4</h4>
+                <span>Написан специально под актуальную версию Fabric — работает стабильно и без фризов.</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Галерея твоих скриншотов -->
+    <div class="screenshots-grid">
+        <div class="shot-card">
+            <img src="PlanetDLC.jar" alt="ClickGUI PlanetDLC BETA">
+            <div class="shot-caption">
+                <div>ClickGUI и категории модулей</div>
+                <span>PlanetDLC BETA</span>
+            </div>
+        </div>
+        <div class="shot-card">
+            <img src="PlanetDLC.jar" alt="Визуалы ChinaHat">
+            <div class="shot-caption">
+                <div>Кастомный ChinaHat и HUD</div>
+                <span>Render 1.21.4</span>
+            </div>
+        </div>
+    </div>
+
+    <section id="download" class="download-box">
+        <h2>Готов затестить planetDLC?</h2>
+        <p>Актуальная версия <strong>PlanetDLC.jar</strong> для Minecraft 1.21.4 (Fabric). Все обновления и новые конфиги выходят в нашем Telegram-канале.</p>
+        
+        <a href="https://google.com" class="btn-primary" style="font-size: 18px; padding: 18px 42px;">⬇ Скачать PlanetDLC.jar</a>
+
+        <div class="install-steps">
+            <strong>Кратко по запуску:</strong><br>
+            1. Установи <strong>Fabric Loader 1.21.4</strong> и скачай <strong>Fabric API</strong> в папку <code>.minecraft/mods</code>.<br>
+            2. Перекинь скачанный файл <strong>PlanetDLC.jar</strong> в папку <code>mods</code>.<br>
+            3. Заходи в игру и открывай меню клиента на клавишу <strong>Right Shift</strong>.
+        </div>
+    </section>
+
+    <footer>
+        <div>© 2026 🪐PlanetDLC🪐 • Minecraft 1.21.4 Fabric</div>
+        <div class="header-actions">
+            <a href="https://t.me" target="_blank" class="btn-tg">
+                <svg viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.161c-.18 1.897-.962 6.502-1.359 8.627-.168.9-.5 1.201-.82 1.23-.697.064-1.226-.461-1.901-.903-1.056-.692-1.653-1.123-2.678-1.799-1.185-.781-.417-1.21.258-1.911.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.139-5.062 3.345-.479.329-.913.489-1.302.481-.428-.008-1.252-.241-1.865-.44-.752-.244-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635.099-.002.321.023.465.141.121.099.155.232.171.326.016.094.036.308.02.475z"/></svg>
+                Наш ТГК
+            </a>
+            <a href="https://t.me" target="_blank" class="btn-tg">
+                <svg viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.161c-.18 1.897-.962 6.502-1.359 8.627-.168.9-.5 1.201-.82 1.23-.697.064-1.226-.461-1.901-.903-1.056-.692-1.653-1.123-2.678-1.799-1.185-.781-.417-1.21.258-1.911.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.139-5.062 3.345-.479.329-.913.489-1.302.481-.428-.008-1.252-.241-1.865-.44-.752-.244-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635.099-.002.321.023.465.141.121.099.155.232.171.326.016.094.036.308.02.475z"/></svg>
+                Обратная связь
+            </a>
+        </div>
+    </footer>
+</div>
+
+</body>
+</html>
